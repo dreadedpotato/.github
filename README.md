@@ -34,3 +34,25 @@ jobs:
 ```
 
 Checkout does not download Git LFS objects, so LFS files stay pointer files and pass the file-size check. The limit is an integer number of bytes, including when max-file-mb is a decimal such as 2.5.
+
+## Shared gate scripts
+
+`gates/` holds one copy of the pull request gate scripts, so a repo calls them instead of keeping its own: `check_no_secrets.sh` (tested by `test_check_no_secrets.sh`), `check_no_comments.py`, `check_pr_body.py` and `grader.py`. `tests/test_gates.py` runs them in this repo's CI.
+
+A caller checks this repo out at a full commit SHA beside its own checkout and runs the scripts from its own root:
+
+```yaml
+      - uses: actions/checkout@v4
+        with:
+          repository: dreadedpotato/.github
+          ref: <sha>
+          path: .org-gates
+          persist-credentials: false
+      - run: python3 .org-gates/gates/check_no_comments.py --all
+```
+
+Per-repo settings are explicit, never silent:
+
+- `check_no_comments.py`: `NO_COMMENTS_CONFIG` names the repo's JSON (exempt paths, extra directives, self-test cases). Unset means no repo settings. `--all` scans every tracked file; without it only lines added between `--base` and `--head` are checked.
+- `check_pr_body.py`: reads `PR_BODY` and `GITHUB_REPOSITORY`. Seats come from `seats.txt` in this checkout (`--seats-file` overrides). `--full-names` accepts a full seat name such as `Calla Wrenfield`. `--test-tier-no-prod` rejects a `For Dread:` line that names PROD on a TEST repo. `--head-commit <sha>` requires the head commit's `Grader:` trailer to match the body.
+- `grader.py check|relay --config <json>`: the JSON sets `min_sha_chars`, `grader_logins`, the paths that count as gates (`gate_prefixes`, `gate_files`, `gate_basename_prefixes`, `gate_suffixes`, plus the files CI runs, found with `run_dirs` and `run_detectors`), `check_events`, and whether a tier-line change is risky (`tier_line_risk`), a `grader` check run is posted (`post_check_run`), and a failed `pull_request_target` run is rerun after a grade comment (`rerun_on_comment`). A missing or unknown key fails the run.
