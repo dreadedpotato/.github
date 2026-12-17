@@ -570,14 +570,14 @@ def test_missing_or_empty_tested_fails(tmp_path, step_run, tested_line):
     "doer,grader",
     [
         ("Lyska", "Hester"),
-        ("hester quill", "Tamsin"),
-        ("Tamsin Kerr", "Hester Quill"),
+        ("hester quill", "auralith"),
+        ("Auralith", "Hester Quill"),
         ("calla", "Calla Wrenfield"),
         ("Ines", "ines varro"),
         ("Ines Varro", "Lyska"),
         ("Calla Wrenfield", "Ines Varro"),
         ("Hester", "Ines"),
-        ("Tamsin", "Calla"),
+        ("Auralith", "Calla"),
         ("\uff2cyska", "Hester Quill"),
         ("Lys\u200bka", "Hester"),
         ("Hester   Quill", "Ines"),
@@ -640,7 +640,7 @@ def test_removed_seat_name_is_rejected(tmp_path, step_run):
     assert_fail(proc, "Doer value 'Lyska' is not a current seat")
     assert (
         "Fix: set Doer to one of Hester Quill, Calla Wrenfield, "
-        "Ines Varro, Marlo Halloran, Vesper, Lucienne Aravel, Tamsin Kerr (a first name alone is fine)."
+        "Ines Varro, Marlo Halloran, Vesper, Lucienne Aravel, Auralith (a first name alone is fine)."
     ) in proc.stdout
 
 
