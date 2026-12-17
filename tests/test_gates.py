@@ -111,7 +111,7 @@ def test_pr_body_self_test(tmp_path):
     assert out.returncode == 0, out.stdout
 
 
-def pr_body(doer="Lyska", grader_line="Hester (QA seat)", dread="Nothing, TEST: the seat merges.", repo="owner/caller"):
+def pr_body(doer="Auralith", grader_line="Hester (QA seat)", dread="Nothing, TEST: the seat merges.", repo="owner/caller"):
     return "\n".join([
         "For Dread: " + dread,
         "Issue: https://github.com/%s/issues/1" % repo,
@@ -137,6 +137,16 @@ def test_pr_body_reads_the_roster_file(tmp_path):
     bad = body_rc(tmp_path, pr_body(doer="Priya"))
     assert bad.returncode == 1
     assert "Marlo" in bad.stdout and "Vesper" in bad.stdout
+
+
+def test_lyska_doer_rejected_against_live_seats(tmp_path):
+    roster = (ROOT / "seats.txt").read_text(encoding="utf-8")
+    assert "Lyska" not in roster
+    bad = body_rc(tmp_path, pr_body(doer="Lyska"))
+    assert bad.returncode == 1
+    assert "`Doer:` must name a current seat" in bad.stdout
+    assert "Auralith" in bad.stdout
+    assert "Lyska" not in bad.stdout
 
 
 def test_pr_body_full_names_only_with_flag(tmp_path):
