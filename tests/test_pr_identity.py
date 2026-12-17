@@ -26,7 +26,7 @@ GOOD_BODY = (
     "For Dread: identity check\n"
     f"{ISSUE_LINE}\n"
     "\n"
-    "Doer: Lyska\n"
+    "Doer: Auralith\n"
     "Grader: Hester Quill\n"
     "\n"
     "Problem: body rules\n"
@@ -34,7 +34,7 @@ GOOD_BODY = (
     "Tested: pytest passed\n"
     "Not checked / Risk: none\n"
 )
-GOOD_MSG = "Update template\n\nDoer: Lyska\nGrader: Hester Quill\n"
+GOOD_MSG = "Update template\n\nDoer: Auralith\nGrader: Hester Quill\n"
 DEFAULT_SEATS_URL = "https://raw.githubusercontent.com/dreadedpotato/.github/main/seats.txt"
 DEAD_SEATS_URL = "file:///no-such-seats.txt"
 
@@ -118,7 +118,7 @@ def head_sha(repo):
 
 
 def placed(bad):
-    body = GOOD_BODY.replace("Doer: Lyska\nGrader: Hester Quill\n", bad)
+    body = GOOD_BODY.replace("Doer: Auralith\nGrader: Hester Quill\n", bad)
     return body, GOOD_MSG
 
 
@@ -472,7 +472,7 @@ def body_with_lines(count, first="For Dread: length check"):
     rows = [
         first,
         ISSUE_LINE,
-        "Doer: Lyska",
+        "Doer: Auralith",
         "Grader: Hester Quill",
         "Problem: length",
         "Fix: cap the body",
@@ -509,7 +509,7 @@ def test_retired_names_fail(tmp_path, step_run, name, role):
     if role == "Doer":
         bad = f"Doer: {name}\nGrader: Hester Quill\n"
     else:
-        bad = f"Doer: Lyska\nGrader: {name}\n"
+        bad = f"Doer: Auralith\nGrader: {name}\n"
     body, message = placed(bad)
     proc, _head = run_identity(tmp_path, step_run, body, [{"message": message}])
     assert_fail(proc, f"{role} value {name!r} is not a current seat")
@@ -569,28 +569,28 @@ def test_missing_or_empty_tested_fails(tmp_path, step_run, tested_line):
 @pytest.mark.parametrize(
     "doer,grader",
     [
-        ("Lyska", "Hester"),
+        ("Auralith", "Hester"),
         ("hester quill", "auralith"),
         ("Auralith", "Hester Quill"),
         ("calla", "Calla Wrenfield"),
         ("Ines", "ines varro"),
-        ("Ines Varro", "Lyska"),
+        ("Ines Varro", "Auralith"),
         ("Calla Wrenfield", "Ines Varro"),
         ("Hester", "Ines"),
         ("Auralith", "Calla"),
-        ("\uff2cyska", "Hester Quill"),
-        ("Lys\u200bka", "Hester"),
+        ("\uff21uralith", "Hester Quill"),
+        ("Aur\u200balith", "Hester"),
         ("Hester   Quill", "Ines"),
         ("Marlo Halloran", "Hester"),
-        ("marlo", "Lyska"),
+        ("marlo", "Auralith"),
         ("Vesper", "Hester"),
-        ("vesper", "Lyska"),
+        ("vesper", "Auralith"),
         ("Lucienne Aravel", "Hester"),
-        ("lucienne", "Lyska"),
+        ("lucienne", "Auralith"),
     ],
 )
 def test_current_seats_pass(tmp_path, step_run, doer, grader):
-    body = GOOD_BODY.replace("Doer: Lyska\n", f"Doer: {doer}\n").replace(
+    body = GOOD_BODY.replace("Doer: Auralith\n", f"Doer: {doer}\n").replace(
         "Grader: Hester Quill\n", f"Grader: {grader}\n"
     )
     proc, _head = run_identity(tmp_path, step_run, body, [{"message": GOOD_MSG}])
@@ -598,7 +598,7 @@ def test_current_seats_pass(tmp_path, step_run, doer, grader):
 
 
 def test_parenthetical_seat_passes(tmp_path, step_run):
-    body = GOOD_BODY.replace("Doer: Lyska\n", "Doer: Lyska (seat)\n").replace(
+    body = GOOD_BODY.replace("Doer: Auralith\n", "Doer: Auralith (seat)\n").replace(
         "Grader: Hester Quill\n", "Grader: Hester (grade)\n"
     )
     proc, _head = run_identity(tmp_path, step_run, body, [{"message": GOOD_MSG}])
@@ -606,7 +606,7 @@ def test_parenthetical_seat_passes(tmp_path, step_run):
 
 
 def test_same_current_seat_fails(tmp_path, step_run):
-    bad = "Doer: Lyska\nGrader: lyska\n"
+    bad = "Doer: Auralith\nGrader: auralith\n"
     body, message = placed(bad)
     proc, _head = run_identity(tmp_path, step_run, body, [{"message": message}])
     assert_fail(proc, "Doer and Grader name the same seat")
@@ -624,18 +624,19 @@ def test_added_seat_name_is_accepted(tmp_path, step_run):
     seats = tmp_path / "added-seats.txt"
     write_seats(seats, seat_lines() + ["Mira Sol"])
     body = GOOD_BODY.replace("Grader: Hester Quill\n", "Grader: Mira Sol\n")
-    message = "Update template\n\nDoer: Lyska\nGrader: Mira Sol\n"
+    message = "Update template\n\nDoer: Auralith\nGrader: Mira Sol\n"
     proc, _head = run_identity(
         tmp_path, step_run, body, [{"message": message}], seats_file=seats
     )
     assert_pass(proc)
 
 
-def test_removed_seat_name_is_rejected(tmp_path, step_run):
-    seats = tmp_path / "removed-seats.txt"
-    write_seats(seats, [name for name in seat_lines() if name != "Lyska"])
+def test_lyska_doer_rejected_against_live_seats(tmp_path, step_run):
+    assert "Lyska" not in seat_lines()
+    body = GOOD_BODY.replace("Doer: Auralith\n", "Doer: Lyska\n")
+    message = GOOD_MSG.replace("Doer: Auralith\n", "Doer: Lyska\n")
     proc, _head = run_identity(
-        tmp_path, step_run, GOOD_BODY, [{"message": GOOD_MSG}], seats_file=seats
+        tmp_path, step_run, body, [{"message": message}]
     )
     assert_fail(proc, "Doer value 'Lyska' is not a current seat")
     assert (
@@ -648,7 +649,7 @@ def test_first_name_alone_is_accepted(tmp_path, step_run):
     seats = tmp_path / "first-seats.txt"
     write_seats(seats, seat_lines() + ["Mira Sol"])
     body = GOOD_BODY.replace("Grader: Hester Quill\n", "Grader: Mira\n")
-    message = "Update template\n\nDoer: Lyska\nGrader: Mira\n"
+    message = "Update template\n\nDoer: Auralith\nGrader: Mira\n"
     proc, _head = run_identity(
         tmp_path, step_run, body, [{"message": message}], seats_file=seats
     )
@@ -687,7 +688,7 @@ def test_org_checkout_seats_used_when_fetch_fails(tmp_path, step_run):
     body = GOOD_BODY.replace("Grader: Hester Quill\n", "Grader: Mira Sol\n").replace(
         CALLER, "dreadedpotato/.github"
     )
-    message = "Update template\n\nDoer: Lyska\nGrader: Mira Sol\n"
+    message = "Update template\n\nDoer: Auralith\nGrader: Mira Sol\n"
     proc, _head = run_identity(
         tmp_path,
         step_run,
@@ -704,7 +705,7 @@ def test_org_checkout_seats_used_when_fetch_fails(tmp_path, step_run):
 def test_other_repository_ignores_checkout_seats(tmp_path, step_run):
     names = seat_lines() + ["Mira Sol"]
     body = GOOD_BODY.replace("Grader: Hester Quill\n", "Grader: Mira Sol\n")
-    message = "Update template\n\nDoer: Lyska\nGrader: Mira Sol\n"
+    message = "Update template\n\nDoer: Auralith\nGrader: Mira Sol\n"
     proc, _head = run_identity(
         tmp_path,
         step_run,
