@@ -58,8 +58,8 @@ def step_run():
     matches = [step for step in steps if step.get("name") == STEP_NAME]
     assert len(matches) == 1
     step = matches[0]
-    assert "if" not in step
-    assert step["shell"] == "${{ runner.os == 'Windows' && 'python {0}' || 'python3 {0}' }}"
+    assert step["if"] == "runner.os != 'Windows'"
+    assert step["shell"] == "python3 {0}"
     assert step["env"]["PR_BODY"] == "${{ github.event.pull_request.body }}"
     assert step["env"]["BASE_SHA"] == "${{ github.event.pull_request.base.sha }}"
     assert step["env"]["HEAD_SHA"] == "${{ github.event.pull_request.head.sha }}"
