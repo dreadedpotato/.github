@@ -720,7 +720,7 @@ jobs:
             if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
             npm test
           elif [ -f pytest.ini ] || grep -qs '\[tool.pytest' pyproject.toml || has_py_tests; then
-            PY=$(command -v python3 || command -v python)
+            if python3 -c 'import sys' >/dev/null 2>&1; then PY=python3; else PY=python; fi
             "$PY" -m venv "$RUNNER_TEMP/ci-venv"
             if [ -f "$RUNNER_TEMP/ci-venv/Scripts/activate" ]; then . "$RUNNER_TEMP/ci-venv/Scripts/activate"; else . "$RUNNER_TEMP/ci-venv/bin/activate"; fi
             python -m pip install -q pip==26.2.2 pytest==9.2.0
@@ -754,7 +754,7 @@ jobs:
             if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
             npm test
           elif [ -f pytest.ini ] || grep -qs '\[tool.pytest' pyproject.toml || has_py_tests; then
-            PY=$(command -v python3 || command -v python)
+            if python3 -c 'import sys' >/dev/null 2>&1; then PY=python3; else PY=python; fi
             "$PY" -m venv "$RUNNER_TEMP/ci-venv"
             if [ -f "$RUNNER_TEMP/ci-venv/Scripts/activate" ]; then . "$RUNNER_TEMP/ci-venv/Scripts/activate"; else . "$RUNNER_TEMP/ci-venv/bin/activate"; fi
             python -m pip install -q pip==26.2.2 pytest==9.2.0
