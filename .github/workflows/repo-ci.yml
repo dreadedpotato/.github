@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Tier line (README has exactly one tier line)
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}' || 'bash' }}
         run: |
           readme=$(ls README.md README README.markdown readme.md 2>/dev/null | head -n1 || true)
           if [ -z "$readme" ]; then
@@ -58,7 +58,7 @@ jobs:
           echo "$(grep -E '^Repo tier:' "$readme")"
 
       - name: "PR identity (linked issue; body: one Doer, one Grader, different seats; allowed commit author email)"
-        shell: python3 {0}
+        shell: ${{ runner.os == 'Windows' && 'python {0}' || 'python3 {0}' }}
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -349,7 +349,7 @@ jobs:
           sys.exit(0)
 
       - name: File size (no non-LFS file over the limit)
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}' || 'bash' }}
         env:
           MAX_MB: ${{ inputs.max-file-mb }}
         run: |
@@ -369,7 +369,7 @@ jobs:
           exit $bad
 
       - name: Tests (repo's own entry; none found is a failure)
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}' || 'bash' }}
         env:
           NO_TESTS_REASON: ${{ inputs.no-tests-reason }}
         run: |
@@ -384,8 +384,9 @@ jobs:
             if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
             npm test
           elif [ -f pytest.ini ] || grep -qs '\[tool.pytest' pyproject.toml || has_py_tests; then
-            python3 -m venv "$RUNNER_TEMP/ci-venv"
-            . "$RUNNER_TEMP/ci-venv/bin/activate"
+            PY=$(command -v python3 || command -v python)
+            "$PY" -m venv "$RUNNER_TEMP/ci-venv"
+            if [ -f "$RUNNER_TEMP/ci-venv/Scripts/activate" ]; then . "$RUNNER_TEMP/ci-venv/Scripts/activate"; else . "$RUNNER_TEMP/ci-venv/bin/activate"; fi
             python -m pip install -q pip==26.2.2 pytest==9.2.0
             if [ -f requirements.txt ]; then python -m pip install -q -r requirements.txt; fi
             python -m pytest -q
@@ -402,7 +403,7 @@ jobs:
 
       - name: Clean up (self-hosted runners only)
         if: always() && runner.environment == 'self-hosted'
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}' || 'bash' }}
         run: |
           rm -rf "${GITHUB_WORKSPACE:?}"/* "${GITHUB_WORKSPACE:?}"/.[!.]* 2>/dev/null || true
           rm -rf "${RUNNER_TEMP:?}"/* 2>/dev/null || true
