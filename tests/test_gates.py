@@ -146,6 +146,7 @@ def test_lyska_doer_rejected_against_live_seats(tmp_path):
     assert bad.returncode == 1
     assert "`Doer:` must name a current seat" in bad.stdout
     assert "Auralith" in bad.stdout
+    assert "Nyx" in bad.stdout
     assert "Lyska" not in bad.stdout
 
 
