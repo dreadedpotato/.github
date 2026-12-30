@@ -587,8 +587,6 @@ def test_missing_or_empty_tested_fails(tmp_path, step_run, tested_line):
         ("vesper", "Auralith"),
         ("Lucienne Aravel", "Hester"),
         ("lucienne", "Auralith"),
-        ("Nyx", "Hester"),
-        ("nyx", "Auralith"),
     ],
 )
 def test_current_seats_pass(tmp_path, step_run, doer, grader):
@@ -607,10 +605,17 @@ def test_parenthetical_seat_passes(tmp_path, step_run):
     assert_pass(proc)
 
 
-def test_nyx_codex_doer_passes(tmp_path, step_run):
-    body = GOOD_BODY.replace("Doer: Auralith\n", "Doer: Nyx (Codex)\n")
+def test_seat_with_service_in_brackets_passes(tmp_path, step_run):
+    body = GOOD_BODY.replace("Doer: Auralith\n", "Doer: Marlo (Codex)\n")
     proc, _head = run_identity(tmp_path, step_run, body, [{"message": GOOD_MSG}])
     assert_pass(proc)
+
+
+@pytest.mark.parametrize("doer", ["Nyx", "Nyx (Codex)", "Codex"])
+def test_service_name_is_not_a_seat(tmp_path, step_run, doer):
+    body = GOOD_BODY.replace("Doer: Auralith\n", f"Doer: {doer}\n")
+    proc, _head = run_identity(tmp_path, step_run, body, [{"message": GOOD_MSG}])
+    assert_fail(proc, "is not a current seat")
 
 
 def test_same_current_seat_fails(tmp_path, step_run):
@@ -649,7 +654,7 @@ def test_lyska_doer_rejected_against_live_seats(tmp_path, step_run):
     assert_fail(proc, "Doer value 'Lyska' is not a current seat")
     assert (
         "Fix: set Doer to one of Hester Quill, Calla Wrenfield, "
-        "Ines Varro, Marlo Halloran, Vesper, Lucienne Aravel, Auralith, Nyx (a first name alone is fine)."
+        "Ines Varro, Marlo Halloran, Vesper, Lucienne Aravel, Auralith (a first name alone is fine)."
     ) in proc.stdout
 
 
