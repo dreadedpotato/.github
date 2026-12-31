@@ -81,3 +81,13 @@ def test_tests_step_probes_python3_before_fallback():
         assert '"$RUNNER_TEMP/ci-venv/bin/activate"' in run, step["name"]
         assert '"$RUNNER_TEMP/ci-venv/Scripts/activate"' in run, step["name"]
         assert run.index(PROBE) < run.index("Scripts/activate")
+
+
+def test_tests_step_runs_make_recipe_when_make_is_missing():
+    found = {linux["name"]: (linux, windows) for linux, windows in pairs()}
+    linux, windows = found[TESTS_NAME]
+    for step in (linux, windows):
+        run = step["run"]
+        assert "if command -v make >/dev/null 2>&1; then" in run, step["name"]
+        assert 'awk ' in run and "repo-ci-make-test.sh" in run, step["name"]
+        assert "bash --noprofile --norc -e \"$RUNNER_TEMP/repo-ci-make-test.sh\"" in run, step["name"]
