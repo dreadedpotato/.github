@@ -15,6 +15,7 @@ FAILING = "test:\n\tfalse\n\techo after > after.txt\n"
 DOLLAR = 'test:\n\t[ "$$RUNNER_TEMP" = "$EXPECTED_TEMP" ]\n\techo "$$HOME" > dollar.txt\n\t[ "$(cat dollar.txt)" = "$HOME" ]\n'
 PREFIX = "test:\n\t@echo quiet > quiet.txt\n\t-false\n\t@-exit 3\n\t-+@echo mixed > mixed.txt\n\techo done > done.txt\n"
 PREFIX_FAIL = "test:\n\t@echo quiet\n\t-true\n\texit 4\n"
+PLUS = "test:\n\t+echo plus > plus.txt\n"
 
 
 def load_tests_steps():
@@ -91,6 +92,14 @@ def test_fallback_honours_at_and_dash_recipe_prefixes(tmp_path):
             assert (repo / name).exists(), (step["name"], name)
         proc, _, _ = run_step(step, tmp_path / f"prefixfail{i}", PREFIX_FAIL, False)
         assert proc.returncode == 4, (step["name"], proc.returncode, proc.stdout, proc.stderr)
+
+
+def test_fallback_runs_recipe_line_with_plus_prefix(tmp_path):
+    for i, step in enumerate(load_tests_steps()):
+        proc, repo, _ = run_step(step, tmp_path / f"plus{i}", PLUS, False)
+        assert proc.returncode == 0, (step["name"], proc.returncode, proc.stdout, proc.stderr)
+        assert (repo / "plus.txt").exists(), step["name"]
+        assert (repo / "plus.txt").read_text() == "plus\n", step["name"]
 
 
 def test_make_test_runs_when_make_exists(tmp_path):
