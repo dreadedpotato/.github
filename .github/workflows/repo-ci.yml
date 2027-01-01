@@ -715,7 +715,12 @@ jobs:
               || compgen -G 'test_*.py' >/dev/null || compgen -G 'tests/**/test_*.py' >/dev/null
           }
           if [ -f Makefile ] && grep -qE '^test[[:space:]]*::?' Makefile; then
-            make test
+            if command -v make >/dev/null 2>&1; then
+              make test
+            else
+              awk '/^test[[:space:]]*:/ { f = 1; next } f && /^	/ { sub(/^	/, ""); gsub(/\$\$/, "$"); ignore = 0; while (match($0, /^[ 	]*[@+-]/)) { if (substr($0, RSTART + RLENGTH - 1, 1) == "-") ignore = 1; $0 = substr($0, RSTART + RLENGTH) } if (ignore) { print "("; print $0; print ") || true" } else print; next } f && /^[^ 	#]/ { exit }' Makefile > "$RUNNER_TEMP/repo-ci-make-test.sh"
+              bash --noprofile --norc -e "$RUNNER_TEMP/repo-ci-make-test.sh"
+            fi
           elif [ -f package.json ] && node -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)' 2>/dev/null; then
             if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
             npm test
@@ -749,7 +754,12 @@ jobs:
               || compgen -G 'test_*.py' >/dev/null || compgen -G 'tests/**/test_*.py' >/dev/null
           }
           if [ -f Makefile ] && grep -qE '^test[[:space:]]*::?' Makefile; then
-            make test
+            if command -v make >/dev/null 2>&1; then
+              make test
+            else
+              awk '/^test[[:space:]]*:/ { f = 1; next } f && /^	/ { sub(/^	/, ""); gsub(/\$\$/, "$"); ignore = 0; while (match($0, /^[ 	]*[@+-]/)) { if (substr($0, RSTART + RLENGTH - 1, 1) == "-") ignore = 1; $0 = substr($0, RSTART + RLENGTH) } if (ignore) { print "("; print $0; print ") || true" } else print; next } f && /^[^ 	#]/ { exit }' Makefile > "$RUNNER_TEMP/repo-ci-make-test.sh"
+              bash --noprofile --norc -e "$RUNNER_TEMP/repo-ci-make-test.sh"
+            fi
           elif [ -f package.json ] && node -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)' 2>/dev/null; then
             if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
             npm test
